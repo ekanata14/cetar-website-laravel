@@ -26,8 +26,9 @@ use App\Livewire\Learning\HasilPembelajaran;
 use App\Livewire\Learning\LearningRoadmap;
 use App\Livewire\Learning\MateriViewer;
 use App\Livewire\Learning\PackageSelector;
-use App\Livewire\Onboarding\Payment as OnboardingPayment;
-use App\Livewire\Onboarding\PaymentVerification as OnboardingPaymentVerification;
+use App\Livewire\Onboarding\PaymentStatus as OnboardingPaymentStatus;
+use App\Livewire\Onboarding\PaymentSummary as OnboardingPaymentSummary;
+use App\Livewire\Onboarding\SelectPlan as OnboardingSelectPlan;
 use App\Livewire\Quiz\ExamEngine;
 use App\Livewire\Quiz\PreExam;
 use App\Livewire\Quiz\Result;
@@ -50,9 +51,13 @@ Route::get('/email/verify', VerifyEmail::class)
 Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
     $request->fulfill();
 
-    return $request->user()->activeSubscription()
-        ? redirect()->route('user.dashboard')
-        : redirect()->route('onboarding.select-plan');
+    if ($request->user()->activeSubscription()) {
+        return redirect()->route('user.dashboard');
+    }
+
+    session(['onboarding_in_progress' => true]);
+
+    return redirect()->route('onboarding.select-plan');
 })->middleware(['auth', 'signed'])->name('verification.verify');
 
 Route::middleware(['auth'])->group(function () {
@@ -94,9 +99,10 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
 Route::middleware(['auth', 'verified', 'role:user'])
     ->prefix('onboarding')->name('onboarding.')
     ->group(function () {
-        Route::get('/select-plan', PricingPage::class)->name('select-plan');
-        Route::get('/payment/{subscription}', OnboardingPayment::class)->name('payment');
-        Route::get('/verify/{subscription}', OnboardingPaymentVerification::class)->name('verify');
+        Route::get('/select-plan', OnboardingSelectPlan::class)->name('select-plan');
+        Route::get('/summary', OnboardingPaymentSummary::class)->name('summary');
+        Route::get('/payment/success', OnboardingPaymentStatus::class)->name('payment.success')->defaults('status', 'success');
+        Route::get('/payment/failed', OnboardingPaymentStatus::class)->name('payment.failed')->defaults('status', 'failed');
     });
 
 Route::middleware(['auth', 'verified', 'role:user'])->prefix('user')->name('user.')->group(function () {

@@ -4,12 +4,12 @@ namespace App\Livewire\Auth;
 
 use App\Actions\Auth\LoginAction;
 use App\DTOs\Auth\LoginData;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Validate;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Mary\Traits\Toast;
-use Illuminate\Validation\ValidationException;
 
 #[Layout('layouts.guest')]
 #[Title('Login Page')]
@@ -33,13 +33,23 @@ class Login extends Component
             // Bungkus data ke DTO
             $data = new LoginData($this->email, $this->password, $this->remember);
 
-            // Eksekusi Action
             $action->execute($data);
 
             session()->flash('success', 'Selamat datang kembali!');
 
-            // Redirect sesuai role (Logic redirect bisa dipisah jika kompleks)
-            return redirect()->intended(route('admin.dashboard'));
+            $user = auth()->user();
+
+            if ($user->isAdmin()) {
+                return redirect()->intended(route('admin.dashboard'));
+            }
+
+            if (! $user->activeSubscription()) {
+                session(['onboarding_in_progress' => true]);
+
+                return redirect()->route('onboarding.select-plan');
+            }
+
+            return redirect()->intended(route('user.dashboard'));
 
         } catch (ValidationException $e) {
             $this->addError('email', $e->getMessage());

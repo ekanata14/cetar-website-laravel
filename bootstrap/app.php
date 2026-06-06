@@ -21,7 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
-            \App\Http\Middleware\SetTimezone::class, // <-- Tambahkan ini
+            \App\Http\Middleware\SetTimezone::class,
+        ]);
+        $middleware->validateCsrfTokens(except: [
+            'api/webhooks/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

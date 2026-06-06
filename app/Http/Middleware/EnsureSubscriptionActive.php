@@ -24,6 +24,11 @@ class EnsureSubscriptionActive
             return $next($request);
         }
 
+        // Allow onboarding routes when the flow is in progress
+        if (session('onboarding_in_progress') && $request->routeIs('onboarding.*')) {
+            return $next($request);
+        }
+
         // Allow re-entry to an in-progress attempt even after subscription expires
         $attemptId = $request->route('attempt');
         if ($attemptId) {

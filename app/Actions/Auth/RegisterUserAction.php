@@ -2,7 +2,6 @@
 
 namespace App\Actions\Auth;
 
-
 use App\DTOs\Auth\RegisterData;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -17,6 +16,7 @@ class RegisterUserAction
             'name' => $data->name,
             'email' => $data->email,
             'password' => Hash::make($data->password),
+            'role' => 'user',
         ]);
 
         // Auto login setelah register

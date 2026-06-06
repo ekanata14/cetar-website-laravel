@@ -1,45 +1,73 @@
 <?php
+
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail; // 1. Import ini
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Enums\SubscriptionStatus;
+use App\Enums\UserRole;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Translatable\HasTranslations;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, HasTranslations;
+    use HasFactory, HasTranslations, Notifiable;
 
     protected $fillable = ['name', 'email', 'password', 'role', 'profile_photo', 'timezone', 'locale', 'preferences'];
 
     protected $hidden = ['password', 'remember_token'];
 
-    // Tambahkan casting
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
-        'preferences' => 'array', // PENTING: Cast ke array
+        'preferences' => 'array',
         'timezone' => 'string',
         'locale' => 'string',
+        'role' => UserRole::class,
     ];
 
-    // Relasi: Penulis punya banyak berita
-    public function news()
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(UserQuizAttempt::class);
+    }
+
+    public function learningProgress(): HasMany
+    {
+        return $this->hasMany(UserLearningProgress::class);
+    }
+
+    public function news(): HasMany
     {
         return $this->hasMany(News::class, 'author_id');
     }
 
-    // Relasi: User punya banyak komentar
-    public function comments()
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
 
-    // Helper check admin
-    public function isAdmin()
+    public function activeSubscription(): ?Subscription
     {
-        return $this->role === 'admin';
+        return $this->subscriptions()
+            ->where('status', SubscriptionStatus::Active)
+            ->where(function ($q) {
+                $q->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            })
+            ->latest()
+            ->first();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::SuperAdmin;
     }
 
     /**
@@ -52,7 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         // Jika nama terdiri dari 2 kata atau lebih (Contoh: Budi Santoso)
         if (count($words) >= 2) {
-            return strtoupper(substr($words[0], 0, 1) . substr(end($words), 0, 1));
+            return strtoupper(substr($words[0], 0, 1).substr(end($words), 0, 1));
         }
 
         // Jika hanya 1 kata (Contoh: Admin), ambil 2 huruf pertama

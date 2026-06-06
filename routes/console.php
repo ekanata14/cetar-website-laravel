@@ -1,11 +1,11 @@
 <?php
 
+use App\Console\Commands\ExpireSubscriptions;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
-
-use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -33,3 +33,6 @@ Schedule::call(function () {
 
 // 3. (Opsional) Hapus cache view jika menggunakan cache driver
 // Schedule::command('cache:clear')->daily();
+
+// 4. Expire active subscriptions whose expires_at has passed (every hour)
+Schedule::command(ExpireSubscriptions::class)->hourly();

@@ -46,14 +46,27 @@
             {{-- MENU --}}
             <x-menu activate-by-route active-bg-color="bg-primary text-primary-content rounded" class="gap-1 px-3 mt-4">
                 {{-- Role: Super Admin --}}
-                @if (auth()->user()->role === 'super_admin')
+                @if (auth()->user()->isAdmin())
                     <x-menu-item title="Dashboard" icon="o-home" link="{{ route('admin.dashboard') }}" />
                     <x-menu-item title="Users" icon="o-users" link="{{ route('admin.users') }}" />
+                    <x-menu-item title="Categories" icon="o-tag" link="{{ route('admin.categories') }}" />
+                    <x-menu-item title="Contents" icon="o-document-text" link="{{ route('admin.contents') }}" />
+                    <x-menu-item title="Import Soal" icon="o-arrow-up-tray" link="{{ route('admin.question-importer') }}" />
+                    <x-menu-item title="Transaksi" icon="o-banknotes" link="{{ route('admin.transactions') }}" />
+
+                    <x-menu-separator title="Manajemen Konten" />
+                    <x-menu-item title="Paket & Harga" icon="o-tag" link="{{ route('admin.plans') }}" />
+                    <x-menu-item title="Roadmap Builder" icon="o-map" link="{{ route('admin.plans') }}" />
+                    <x-menu-item title="Library Konten" icon="o-book-open" link="{{ route('admin.content-library') }}" />
+                    <x-menu-item title="Analitik Paket" icon="o-chart-bar" link="{{ route('admin.analytics') }}" />
                 @endif
 
                 {{-- Role: User --}}
-                @if (auth()->user()->role === 'user')
-                    <x-menu-item title="Dashboard" icon="o-home" link="{{ route('user.dashboard') }}" />
+                @if (! auth()->user()->isAdmin())
+                    <x-menu-item title="Dashboard"   icon="o-home" link="{{ route('user.dashboard') }}" />
+                    <x-menu-item title="Belajar" icon="o-academic-cap" link="{{ route('learning.packages') }}"
+                        :active="request()->routeIs('learning.*')" />
+                    <x-menu-item title="Profil Saya" icon="o-user" link="{{ route('user.profile') }}" />
                 @endif
 
                 <hr class="my-3 border-base-300">
@@ -134,6 +147,9 @@
                         </div>
 
                         <div class="border-t border-base-300 my-1"></div>
+                        @if (! auth()->user()->isAdmin())
+                            <x-menu-item title="Profil Saya" icon="o-user" link="{{ route('user.profile') }}" />
+                        @endif
                         <x-menu-item title="{{ __('Settings') }}" icon="o-cog-6-tooth"
                             link="{{ route('settings') }}" />
 

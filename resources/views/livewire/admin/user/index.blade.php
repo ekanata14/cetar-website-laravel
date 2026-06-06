@@ -69,12 +69,10 @@
                                 <div class="flex flex-col gap-1 items-start">
                                     <div
                                         class="badge {{ match ($user->role) {
-                                            'super_admin' => 'badge-error text-white',
-                                            'pm' => 'badge-warning text-white',
-                                            'freelance' => 'badge-secondary text-white',
+                                            \App\Enums\UserRole::SuperAdmin => 'badge-error text-white',
                                             default => 'badge-info text-white',
                                         } }} badge-sm">
-                                        {{ str_replace('_', ' ', ucfirst($user->role)) }}
+                                        {{ str_replace('_', ' ', ucfirst($user->role->value)) }}
                                     </div>
 
                                     @if (!empty($user->departments) && is_array($user->departments))

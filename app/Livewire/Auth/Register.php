@@ -5,8 +5,8 @@ namespace App\Livewire\Auth;
 use App\Actions\Auth\RegisterUserAction;
 use App\DTOs\Auth\RegisterData;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Validate;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Mary\Traits\Toast;
 
@@ -22,7 +22,7 @@ class Register extends Component
     #[Validate('required|email|unique:users,email')]
     public string $email = '';
 
-    #[Validate('required|min:6|confirmed')]
+    #[Validate('required|min:8|confirmed')]
     public string $password = '';
 
     #[Validate('required')]
@@ -42,9 +42,7 @@ class Register extends Component
         // Eksekusi Action
         $action->execute($data);
 
-        session()->flash('success', 'Account created successfully! Please verify your email.');
-
-        return redirect()->route('admin.dashboard');
+        return $this->redirect(route('verification.notice'), navigate: true);
     }
 
     public function render()

@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class RedirectIfAuthenticated
 {
@@ -22,10 +23,10 @@ class RedirectIfAuthenticated
             if (Auth::guard($guard)->check()) {
                 // Cek Role (Opsional): Redirect ke dashboard sesuai role
                 $user = Auth::user();
-                if ($user->role === 'super_admin') {
-                    return redirect('/admin/dashboard'); // Dashboard Adm
-                } else if ($user->role === 'user') {
-                    return redirect('/user/dashboard'); // Dashboard User
+                if ($user->role === UserRole::SuperAdmin) {
+                    return redirect('/admin/dashboard');
+                } elseif ($user->role === UserRole::User) {
+                    return redirect('/user/dashboard');
                 }
 
                 return redirect('/dashboard'); // Dashboard Default

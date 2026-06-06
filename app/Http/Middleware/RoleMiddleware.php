@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +16,7 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!$request->user()) {
+        if (! $request->user()) {
             return redirect()->route('login');
         }
 
@@ -28,14 +29,14 @@ class RoleMiddleware
         }
 
         // 2. Jika tidak ada role yang didefinisikan, atau user punya role yang sesuai, izinkan akses
-        if (empty($allowedRoles) || in_array($userRole, $allowedRoles)) {
+        if (empty($allowedRoles) || in_array($userRole?->value, $allowedRoles)) {
             return $next($request);
         }
 
         // 3. Tentukan Route Tujuan Berdasarkan Role User Saat Ini jika akses ditolak
         $targetRoute = match ($userRole) {
-            'super_admin' => 'admin.dashboard',
-            'user' => 'user.dashboard',
+            UserRole::SuperAdmin => 'admin.dashboard',
+            UserRole::User => 'user.dashboard',
             default => null,
         };
 
